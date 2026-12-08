@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LegalSift · AI Contract Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <!-- ============================================================
+       STYLES
+  ============================================================ -->
+  <style>
+    /* === RESET & BASE === */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #f0ede8;
+      --card:        #ffffff;
+      --primary:     #1a2b4a;
+      --accent:      #c8a96e;
+      --accent-dark: #a8893e;
+      --border:      #ddd8d0;
+      --text:        #1a1a1a;
+      --text-muted:  #6b6560;
+      --text-light:  #9b9590;
+
+      --risk-none-bg:   #f0fdf4; --risk-none-text:   #166534; --risk-none-bdr:   #86efac;
+      --risk-low-bg:    #f0fdf4; --risk-low-text:    #166534; --risk-low-bdr:    #86efac;
+      --risk-med-bg:    #fefce8; --risk-med-text:    #854d0e; --risk-med-bdr:    #fde047;
+      --risk-high-bg:   #fef2f2; --risk-high-text:   #991b1b; --risk-high-bdr:   #fca5a5;
+
+      --action-accept:  #16a34a;
+      --action-redline: #d97706;
+      --action-escalate:#dc2626;
+
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* === TYPOGRAPHY === */
+    .serif { font-family: 'Instrument Serif', Georgia, serif; }
+
+    h1, h2, h3, h4 { line-height: 1.3; font-weight: 500; }
+
+    /* === LAYOUT === */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* === HEADER === */
+    .site-header {
+      background: var(--primary);
+      padding: 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .logo-block { display: flex; align-items: baseline; gap: 10px; }
+
+    .logo-name {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 1.7rem;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-dot { color: var(--accent); }
+
+    .logo-sub {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.5);
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .settings-btn {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.8);
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .settings-btn:hover { background: rgba(255,255,255,0.18); color: #fff; }
+
+    /* === SETTINGS PANEL === */
+    .settings-panel {
+      background: #13203a;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height 0.35s ease;
+    }
+    .settings-panel.open { max-height: 160px; }
+
+    .settings-inner {
+      padding: 20px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .settings-inner label {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.6);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .settings-inner input[type="password"],
+    .settings-inner input[type="text"] {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #fff;
+      border-radius: 7px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      width: 380px;
+      max-width: 100%;
+      outline: none;
+      transition: border 0.2s;
+    }
+    .settings-inner input:focus { border-color: var(--accent); }
+
+    .settings-note {
+      font-size: 0.73rem;
+      color: rgba(255,255,255,0.35);
+      margin-top: 4px;
+    }
+
+    /* === MAIN CONTENT === */
+    .main-content { padding: 32px 24px; max-width: 1100px; margin: 0 auto; }
+
+    /* === CARDS === */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.1rem;
+      color: var(--primary);
+    }
+
+    .card-body { padding: 22px; }
+
+    /* === UPLOAD PANEL === */
+    #upload-panel { position: sticky; top: 72px; }
+
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.22s;
+      background: #faf9f7;
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: var(--accent);
+      background: #fdf9f2;
+    }
+
+    .drop-icon {
+      width: 44px; height: 44px;
+      margin: 0 auto 12px;
+      opacity: 0.4;
+    }
+
+    .drop-title {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .drop-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    #file-input { display: none; }
+
+    .file-info {
+      display: none;
+      background: #f8f7f5;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+    .file-info.visible { display: flex; align-items: center; gap: 8px; }
+    .file-name { font-weight: 500; color: var(--text); }
+
+    /* === SELECT & FORM ELEMENTS === */
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--card);
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b6560' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+      transition: border-color 0.2s;
+    }
+    select:focus { border-color: var(--accent); }
+
+    /* === TEXT PREVIEW === */
+    .preview-toggle {
+      display: none;
+      font-size: 0.78rem;
+      color: var(--accent-dark);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      margin-top: 10px;
+      background: none;
+      border: none;
+      font-family: inherit;
+      padding: 0;
+    }
+    .preview-toggle.visible { display: inline; }
+
+    .preview-box {
+      display: none;
+      background: #f5f3ef;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 12px;
+      margin-top: 8px;
+      font-size: 0.76rem;
+      font-family: 'Courier New', monospace;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+    .preview-box.visible { display: block; }
+
+    /* === BUTTONS === */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 20px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #243a62;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(26,43,74,0.3);
+    }
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-export {
+      background: var(--accent);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-export:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(200,169,110,0.4);
+    }
+
+    .btn-sm {
+      padding: 5px 12px;
+      font-size: 0.75rem;
+      border-radius: 6px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .btn-ghost:hover { background: var(--bg); color: var(--text); }
+
+    .btn-copy {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      font-size: 0.73rem;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .btn-copy:hover { background: var(--bg); }
+    .btn-copy.copied { background: #dcfce7; border-color: #86efac; color: #166534; }
+
+    /* === SPINNER === */
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* === OVERLAY === */
+    #loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(26,43,74,0.65);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+    }
+    #loading-overlay.active { display: flex; }
+
+    .overlay-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 32px 40px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .overlay-spinner {
+      width: 44px; height: 44px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 18px;
+    }
+
+    .overlay-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.2rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .overlay-sub { font-size: 0.82rem; color: var(--text-muted); }
+
+    /* === ALERTS === */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .alert-error {
+      background: var(--risk-high-bg);
+      border: 1px solid var(--risk-high-bdr);
+      color: var(--risk-high-text);
+    }
+
+    .alert-warning {
+      background: var(--risk-med-bg);
+      border: 1px solid var(--risk-med-bdr);
+      color: var(--risk-med-text);
+    }
+
+    .alert-info {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+    }
+
+    /* === PROGRESS TEXT === */
+    #extract-progress {
+      font-size: 0.78rem;
+      color: var(--accent-dark);
+      display: none;
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    /* === RESULTS SECTION === */
+    #results-section { display: none; }
+
+    /* === SUMMARY CARD === */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .badges-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .risk-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-width: 1px;
+      border-style: solid;
+    }
+
+    .risk-none, .risk-low   { background: var(--risk-low-bg);  color: var(--risk-low-text);  border-color: var(--risk-low-bdr); }
+    .risk-medium            { background: var(--risk-med-bg);  color: var(--risk-med-text);  border-color: var(--risk-med-bdr); }
+    .risk-high              { background: var(--risk-high-bg); color: var(--risk-high-text); border-color: var(--risk-high-bdr); }
+
+    .verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+
+    .verdict-accept   { background: #f0fdf4; color: var(--action-accept);  border-color: #86efac; }
+    .verdict-review   { background: var(--risk-med-bg); color: var(--action-redline); border-color: var(--risk-med-bdr); }
+    .verdict-escalate { background: var(--risk-high-bg); color: var(--action-escalate); border-color: var(--risk-high-bdr); }
+
+    .reasoning-text { font-size: 0.86rem; color: var(--text-muted); margin-bottom: 8px; }
+
+    .exec-summary {
+      background: #f8f7f4;
+      border-left: 3px solid var(--accent);
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: var(--text);
+      margin-top: 16px;
+    }
+
+    /* === SECTION HEADINGS === */
+    .section-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.3rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .section-meta { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 16px; }
+
+    /* === FILTER BUTTONS === */
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+
+    .filter-btn {
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .filter-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .count-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.7rem;
+      margin-left: 4px;
+    }
+    .filter-btn:not(.active) .count-badge {
+      background: var(--bg);
+      color: var(--text-muted);
+    }
+
+    /* === CLAUSE CARDS === */
+    .clause-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      overflow: hidden;
+      transition: box-shadow 0.2s;
+    }
+    .clause-card:hover { box-shadow: var(--shadow); }
+
+    .clause-header {
+      padding: 14px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .clause-name-block { flex: 1; min-width: 0; }
+
+    .clause-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .clause-ref { font-size: 0.75rem; color: var(--text-light); }
+
+    .clause-badges { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+
+    .action-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid;
+    }
+
+    .action-accept  { color: var(--action-accept);   background: #f0fdf4; border-color: #86efac; }
+    .action-redline { color: var(--action-redline);  background: #fffbeb; border-color: #fde68a; }
+    .action-escalate{ color: var(--action-escalate); background: var(--risk-high-bg); border-color: var(--risk-high-bdr); }
+
+    .clause-body { padding: 16px 18px; display: none; }
+    .clause-body.expanded { display: block; }
+
+    .clause-quote {
+      background: #f8f7f5;
+      border-left: 3px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 0 7px 7px 0;
+      font-size: 0.82rem;
+      font-style: italic;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      line-height: 1.65;
+    }
+
+    .clause-field { margin-bottom: 10px; }
+
+    .clause-field-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-light);
+      margin-bottom: 3px;
+    }
+
+    .clause-field-value { font-size: 0.84rem; color: var(--text); line-height: 1.55; }
+
+    .deviation-text { font-size: 0.84rem; line-height: 1.55; }
+    .deviation-medium { color: var(--action-redline); }
+    .deviation-high   { color: var(--action-escalate); }
+
+    /* === REDLINE SECTION === */
+    .redline-section { margin-top: 14px; }
+
+    .redline-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 8px 14px;
+      background: #fff9f0;
+      border: 1px solid #fde68a;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--action-redline);
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      transition: background 0.18s;
+    }
+    .redline-toggle:hover { background: #fef3c7; }
+    .redline-toggle.escalate-toggle {
+      background: var(--risk-high-bg);
+      border-color: var(--risk-high-bdr);
+      color: var(--action-escalate);
+    }
+    .redline-toggle.escalate-toggle:hover { background: #fee2e2; }
+
+    .toggle-arrow {
+      margin-left: auto;
+      transition: transform 0.22s;
+    }
+    .redline-toggle.open .toggle-arrow { transform: rotate(180deg); }
+
+    .redline-content {
+      display: none;
+      padding: 14px;
+      background: #fffbf0;
+      border: 1px solid #fde68a;
+      border-top: none;
+      border-radius: 0 0 7px 7px;
+    }
+    .redline-content.escalate-content {
+      background: #fff9f9;
+      border-color: var(--risk-high-bdr);
+    }
+    .redline-content.open { display: block; }
+
+    .redline-text-block {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 0.81rem;
+      font-family: 'Courier New', monospace;
+      line-height: 1.6;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 10px;
+    }
+
+    .redline-reasoning { font-size: 0.8rem; color: var(--text-muted); line-height: 1.55; }
+
+    .redline-actions { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+
+    /* === MISSING CLAUSES === */
+    .missing-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--action-escalate);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+
+    .missing-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--action-escalate);
+      margin-bottom: 6px;
+    }
+
+    .missing-why { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 10px; }
+
+    /* === POSITIVE FLAGS === */
+    .positive-list { list-style: none; }
+
+    .positive-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+      color: #166534;
+    }
+
+    .positive-list li::before {
+      content: "✓";
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* === NEXT STEPS === */
+    .steps-list { list-style: none; counter-reset: steps; }
+
+    .steps-list li {
+      counter-increment: steps;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 0.86rem;
+      line-height: 1.6;
+    }
+
+    .steps-list li::before {
+      content: counter(steps);
+      background: var(--primary);
+      color: #fff;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* === FOOTER === */
+    .site-footer {
+      text-align: center;
+      padding: 28px 24px;
+      font-size: 0.73rem;
+      color: var(--text-light);
+      border-top: 1px solid var(--border);
+      margin-top: 48px;
+    }
+
+    /* === DIVIDER === */
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 32px 0;
+    }
+
+    /* === HIDDEN UTILITY === */
+    .hidden { display: none !important; }
+
+    /* === FIELD SPACING === */
+    .field-group { margin-bottom: 16px; }
+
+    /* === SAVE BTN === */
+    .btn-save {
+      background: var(--accent);
+      color: var(--primary);
+      font-weight: 600;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .btn-save:hover { background: var(--accent-dark); }
+
+    /* ============================================================
+       PRINT STYLESHEET
+    ============================================================ */
+    @media print {
+      .site-header,
+      .settings-panel,
+      #upload-panel,
+      .site-footer,
+      .filter-row,
+      .btn-export,
+      .btn-copy,
+      .redline-toggle,
+      #loading-overlay { display: none !important; }
+
+      body { background: #fff; font-size: 11pt; }
+
+      #results-section { display: block !important; }
+
+      .clause-body { display: block !important; }
+
+      .redline-content { display: block !important; border: 1px solid #ccc; }
+
+      .main-content { padding: 0; }
+
+      .two-col { display: block; }
+
+      .clause-card, .missing-card, .steps-list li, .positive-list li {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .section-title { font-size: 14pt; }
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 768px) {
+      .two-col { grid-template-columns: 1fr; }
+      #upload-panel { position: static; }
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .header-inner { flex-wrap: wrap; gap: 10px; }
+      .logo-sub { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       HEADER
+  ============================================================ -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo-block">
+        <span class="logo-name">LegalSift<span class="logo-dot">.</span></span>
+        <span class="logo-sub">AI Contract Review · PortSwigger Legal</span>
+      </div>
+      <button class="settings-btn" id="settings-toggle" aria-expanded="false" aria-controls="settings-panel">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        Settings
+      </button>
+    </div>
+
+    <!-- SETTINGS PANEL -->
+    <div class="settings-panel" id="settings-panel" role="region" aria-label="API Settings">
+      <div class="settings-inner">
+        <div>
+          <label for="api-key-input">Gemini API Key</label>
+          <input type="password" id="api-key-input" placeholder="Enter your Gemini API key…" autocomplete="off" />
+          <p class="settings-note">Stored locally in your browser. Never sent anywhere except directly to Google's API.</p>
+        </div>
+        <button class="btn-save" id="save-key-btn">Save Key</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       LOADING OVERLAY
+  ============================================================ -->
+  <div id="loading-overlay" role="status" aria-live="polite">
+    <div class="overlay-card">
+      <div class="overlay-spinner"></div>
+      <div class="overlay-title">Analysing Contract…</div>
+      <div class="overlay-sub">This may take 20–40 seconds</div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MAIN CONTENT
+  ============================================================ -->
+  <main class="main-content">
+    <div class="two-col">
+
+      <!-- =====================================================
+           LEFT COLUMN — UPLOAD PANEL
+      ====================================================== -->
+      <aside>
+        <div class="card" id="upload-panel">
+          <div class="card-header">
+            <span class="card-title">Upload Contract</span>
+          </div>
+          <div class="card-body" style="display:flex; flex-direction:column; gap:16px;">
+
+            <!-- Drop Zone -->
+            <div class="drop-zone" id="drop-zone" role="button" tabindex="0" aria-label="Upload PDF contract">
+              <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="12" y1="18" x2="12" y2="12"/>
+                <polyline points="9 15 12 12 15 15"/>
+              </svg>
+              <p class="drop-title">Drop a PDF contract here</p>
+              <p class="drop-sub">or click to browse</p>
+              <input type="file" id="file-input" accept=".pdf" />
+            </div>
+
+            <!-- File Info -->
+            <div class="file-info" id="file-info">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              </svg>
+              <span id="file-name-text" class="file-name"></span>
+              <span id="file-size-text" style="margin-left:auto;"></span>
+            </div>
+
+            <!-- Extract Progress -->
+            <div id="extract-progress"></div>
+
+            <!-- Inline Alerts -->
+            <div id="inline-alert"></div>
+
+            <!-- Text Preview -->
+            <div>
+              <button class="preview-toggle" id="preview-toggle">Show extracted text preview</button>
+              <div class="preview-box" id="preview-box"></div>
+            </div>
+
+            <!-- Contract Type -->
+            <div class="field-group">
+              <label class="field-label" for="contract-type">Contract Type</label>
+              <select id="contract-type">
+                <option value="Mutual NDA">Mutual NDA</option>
+                <option value="One-Way NDA">One-Way NDA</option>
+                <option value="Customer Order Form">Customer Order Form</option>
+                <option value="Master Services Agreement">Master Services Agreement</option>
+                <option value="Supplier Agreement">Supplier Agreement</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <!-- Analyse Button -->
+            <button class="btn btn-primary" id="analyse-btn" disabled>
+              Analyse Contract
+            </button>
+
+          </div>
+        </div>
+      </aside>
+
+      <!-- =====================================================
+           RIGHT COLUMN — RESULTS
+      ====================================================== -->
+      <div>
+        <!-- Placeholder when no results -->
+        <div id="results-placeholder" class="card">
+          <div class="card-body" style="text-align:center; padding:56px 32px;">
+            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#ddd8d0" stroke-width="1.2" style="margin:0 auto 18px; display:block;">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="8" y1="13" x2="16" y2="13"/>
+              <line x1="8" y1="17" x2="16" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+            <p style="font-family:'Instrument Serif',serif; font-size:1.1rem; color:var(--text-muted); margin-bottom:8px;">No contract analysed yet</p>
+            <p style="font-size:0.82rem; color:var(--text-light);">Upload a PDF to get started</p>
+          </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results-section">
+
+          <!-- 3a. SUMMARY CARD -->
+          <div class="card" style="margin-bottom:24px;" id="summary-card">
+            <div class="card-header">
+              <span class="card-title">Contract Summary</span>
+              <button class="btn btn-sm btn-export" id="export-btn" onclick="window.print()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Download as PDF
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="summary-grid" id="summary-grid"></div>
+              <div class="badges-row" id="badges-row"></div>
+              <p class="reasoning-text" id="risk-reasoning"></p>
+              <p class="reasoning-text" id="verdict-explanation"></p>
+              <div class="exec-summary" id="exec-summary"></div>
+            </div>
+          </div>
+
+          <!-- 3b. CLAUSE ANALYSIS -->
+          <div class="card" style="margin-bottom:24px;" id="clauses-card">
+            <div class="card-header">
+              <span class="card-title">Clause Analysis</span>
+            </div>
+            <div class="card-body">
+              <p class="section-meta" id="clause-meta"></p>
+              <div class="filter-row" id="filter-row"></div>
+              <div id="clauses-list"></div>
+            </div>
+          </div>
+
+          <!-- 3c. MISSING CLAUSES -->
+          <div class="card" style="margin-bottom:24px;" id="missing-card">
+            <div class="card-header">
+              <span class="card-title">Missing Clauses</span>
+            </div>
+            <div class="card-body" id="missing-list"></div>
+          </div>
+
+          <!-- 3d. POSITIVE FLAGS -->
+          <div class="card" style="margin-bottom:24px;" id="positive-card">
+            <div class="card-header">
+              <span class="card-title">Positive Flags</span>
+            </div>
+            <div class="card-body">
+              <ul class="positive-list" id="positive-list"></ul>
+            </div>
+          </div>
+
+          <!-- 3e. NEXT STEPS -->
+          <div class="card" style="margin-bottom:24px;" id="steps-card">
+            <div class="card-header">
+              <span class="card-title">Recommended Next Steps</span>
+            </div>
+            <div class="card-body">
+              <ol class="steps-list" id="steps-list"></ol>
+            </div>
+          </div>
+
+        </div><!-- /#results-section -->
+      </div>
+
+    </div><!-- /.two-col -->
+  </main>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer class="site-footer">
+    LegalSift · AI-assisted review only · Always verify with qualified legal counsel · Not a substitute for legal advice
+  </footer>
+
+  <!-- ============================================================
+       PDF.js CDN
+  ============================================================ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <!-- ============================================================
+       MAIN SCRIPT
+  ============================================================ -->
+  <script>
+    'use strict';
+
+    // ============================================================
+    // === CONFIGURATION ==========================================
+    // ============================================================
+
+    const CONFIG = {
+      GEMINI_API_KEY: 'YOUR_GEMINI_API_KEY_HERE', // ← Replace with your key
+      GEMINI_MODEL:   'gemini-1.5-flash',
+      GEMINI_ENDPOINT: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent',
+      MAX_TEXT_CHARS:  12000,
+      MIN_TEXT_CHARS:  100,
+      TEMPERATURE:     0.1,
+      MAX_TOKENS:      3000,
+    };
+
+    const SYSTEM_PROMPT = `You are a specialist legal contract reviewer for a UK B2B software company called PortSwigger. You review incoming commercial contracts against the company's standard legal positions.
+
+STANDARD POSITIONS:
+- Liability cap: minimum 2x annual contract value. Flag if below this.
+- IP ownership: all work product owned by PortSwigger, no joint IP, no licence-back clauses
+- Auto-renewal: maximum 30 days written notice to cancel. Flag if longer.
+- Governing law: English law only. Flag any other jurisdiction.
+- Payment terms: 30 days net maximum. Flag if longer or if interest penalties are asymmetric.
+- Indemnity: must be mutual and capped at the liability cap. Flag uncapped or one-sided indemnities.
+- Confidentiality: minimum 3 years post-termination. Flag if shorter.
+- Termination for convenience: PortSwigger must have right to terminate on 30 days notice. Flag if absent or restricted.
+- Data processing: if personal data is involved, a DPA must be referenced or included.
+
+YOUR TASK:
+Analyse the contract text provided. Identify every clause that touches the above topics. Compare each against the standard position. Return ONLY a raw JSON object — no markdown, no backticks, no explanation, just the JSON.
+
+JSON STRUCTURE:
+{
+  "contract_summary": {
+    "type": "contract type e.g. Mutual NDA, Customer Order Form, MSA",
+    "parties": "Party A and Party B",
+    "estimated_value": "if mentioned, else null",
+    "duration": "contract term if mentioned, else null"
+  },
+  "risk_level": "low" or "medium" or "high",
+  "risk_reasoning": "one sentence explaining the overall risk rating",
+  "verdict": "accept" or "review_required" or "escalate",
+  "verdict_explanation": "one sentence plain-English explanation for a non-lawyer",
+  "executive_summary": "3-4 sentence plain-English summary of the contract and key concerns, written for a busy senior manager who is not a lawyer",
+  "clauses": [
+    {
+      "clause_name": "name of the clause topic",
+      "clause_reference": "section number if identifiable, else null",
+      "extracted_text": "the exact relevant text from the contract",
+      "standard_position": "what PortSwigger standard requires",
+      "deviation": "how this clause differs from standard, or null if compliant",
+      "risk": "none" or "low" or "medium" or "high",
+      "action": "accept" or "redline" or "escalate",
+      "suggested_redline": "the replacement clause text PortSwigger should propose, written in proper legal language, or null if action is accept",
+      "redline_reasoning": "why this redline is being suggested, in plain English, or null if action is accept"
+    }
+  ],
+  "missing_clauses": [
+    {
+      "clause_name": "name of clause that should be present but is absent",
+      "why_needed": "plain English explanation of why this matters",
+      "suggested_text": "clause text PortSwigger should propose adding to the contract"
+    }
+  ],
+  "positive_flags": [
+    "any clauses that are better than standard — list as strings"
+  ],
+  "recommended_next_steps": [
+    "list of 3-5 concrete actions for the lawyer, in priority order"
+  ]
+}
+
+Analyse every clause thoroughly. Do not skip clauses. Do not summarise clauses that need individual attention. If the contract is clearly low-risk boilerplate with no deviations, say so clearly and return an empty clauses array.`;
+
+    // ============================================================
+    // === STATE ==================================================
+    // ============================================================
+
+    let state = {
+      extractedText: '',
+      isAnalysing:   false,
+      previewOpen:   false,
+    };
+
+    // ============================================================
+    // === DOM REFERENCES =========================================
+    // ============================================================
+
+    const dom = {
+      settingsToggle:  document.getElementById('settings-toggle'),
+      settingsPanel:   document.getElementById('settings-panel'),
+      apiKeyInput:     document.getElementById('api-key-input'),
+      saveKeyBtn:      document.getElementById('save-key-btn'),
+      dropZone:        document.getElementById('drop-zone'),
+      fileInput:       document.getElementById('file-input'),
+      fileInfo:        document.getElementById('file-info'),
+      fileNameText:    document.getElementById('file-name-text'),
+      fileSizeText:    document.getElementById('file-size-text'),
+      extractProgress: document.getElementById('extract-progress'),
+      inlineAlert:     document.getElementById('inline-alert'),
+      previewToggle:   document.getElementById('preview-toggle'),
+      previewBox:      document.getElementById('preview-box'),
+      contractType:    document.getElementById('contract-type'),
+      analyseBtn:      document.getElementById('analyse-btn'),
+      loadingOverlay:  document.getElementById('loading-overlay'),
+      resultsPlaceholder: document.getElementById('results-placeholder'),
+      resultsSection:  document.getElementById('results-section'),
+      summaryGrid:     document.getElementById('summary-grid'),
+      badgesRow:       document.getElementById('badges-row'),
+      riskReasoning:   document.getElementById('risk-reasoning'),
+      verdictExpl:     document.getElementById('verdict-explanation'),
+      execSummary:     document.getElementById('exec-summary'),
+      clauseMeta:      document.getElementById('clause-meta'),
+      filterRow:       document.getElementById('filter-row'),
+      clausesList:     document.getElementById('clauses-list'),
+      missingCard:     document.getElementById('missing-card'),
+      missingList:     document.getElementById('missing-list'),
+      positiveCard:    document.getElementById('positive-card'),
+      positiveList:    document.getElementById('positive-list'),
+      stepsCard:       document.getElementById('steps-card'),
+      stepsList:       document.getElementById('steps-list'),
+    };
+
+    // ============================================================
+    // === HELPERS ================================================
+    // ============================================================
+
+    /** Safely sets textContent of an element */
+    function setText(el, text) {
+      el.textContent = text ?? '';
+    }
+
+    /** Creates an element with optional class and text */
+    function el(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+
+    /** Formats file size in KB/MB */
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1048576).toFixed(2) + ' MB';
+    }
+
+    /** Shows an inline alert */
+    function showAlert(type, message) {
+      dom.inlineAlert.innerHTML = '';
+      const div = el('div', `alert alert-${type}`);
+      div.textContent = message;
+      dom.inlineAlert.appendChild(div);
+    }
+
+    /** Clears the inline alert */
+    function clearAlert() {
+      dom.inlineAlert.innerHTML = '';
+    }
+
+    /** Gets the effective API key: config first, then localStorage */
+    function getApiKey() {
+      const fromConfig = CONFIG.GEMINI_API_KEY.trim();
+      if (fromConfig && fromConfig !== 'YOUR_GEMINI_API_KEY_HERE') return fromConfig;
+      return localStorage.getItem('gemini_api_key') || '';
+    }
+
+    /** Copies text to clipboard and toggles button label */
+    function copyToClipboard(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = 'Copied ✓';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+          btn.classList.remove('copied');
+        }, 2000);
+      }).catch(() => {
+        btn.textContent = 'Failed';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+      });
+    }
+
+    // ============================================================
+    // === SETTINGS PANEL =========================================
+    // ============================================================
+
+    // Load saved key into input on page load
+    const savedKey = localStorage.getItem('gemini_api_key');
+    if (savedKey) dom.apiKeyInput.value = savedKey;
+
+    dom.settingsToggle.addEventListener('click', () => {
+      const isOpen = dom.settingsPanel.classList.toggle('open');
+      dom.settingsToggle.setAttribute('aria-expanded', isOpen);
+    });
+
+    dom.saveKeyBtn.addEventListener('click', () => {
+      const key = dom.apiKeyInput.value.trim();
+      if (key) {
+        localStorage.setItem('gemini_api_key', key);
+        dom.saveKeyBtn.textContent = 'Saved ✓';
+        setTimeout(() => { dom.saveKeyBtn.textContent = 'Save Key'; }, 2000);
+      }
+    });
+
+    // ============================================================
+    // === PDF EXTRACTION =========================================
+    // ============================================================
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    async function extractPdfText(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const totalPages = pdf.numPages;
+      let fullText = '';
+
+      for (let i = 1; i <= totalPages; i++) {
+        // Update progress indicator
+        dom.extractProgress.style.display = 'block';
+        setText(dom.extractProgress, `Extracting text from PDF… (page ${i} of ${totalPages})`);
+
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const pageText = content.items.map(item => item.str).join(' ');
+        fullText += pageText + '\n';
+      }
+
+      dom.extractProgress.style.display = 'none';
+      return fullText.trim();
+    }
+
+    async function handleFileSelect(file) {
+      if (!file || file.type !== 'application/pdf') {
+        showAlert('error', 'Please select a valid PDF file.');
+        return;
+      }
+
+      // Reset previous state
+      state.extractedText = '';
+      dom.analyseBtn.disabled = true;
+      dom.previewToggle.classList.remove('visible');
+      dom.previewBox.classList.remove('visible');
+      clearAlert();
+
+      // Show file info
+      dom.fileInfo.classList.add('visible');
+      setText(dom.fileNameText, file.name);
+      setText(dom.fileSizeText, formatSize(file.size));
+
+      try {
+        const rawText = await extractPdfText(file);
+
+        // Check for image-based PDF
+        if (!rawText || rawText.length < CONFIG.MIN_TEXT_CHARS) {
+          showAlert('warning',
+            rawText.length === 0
+              ? 'This PDF appears to be image-based. Please use a text-based PDF.'
+              : 'Very little text was extracted. This PDF may be image-based or corrupted.');
+          return;
+        }
+
+        // Truncate if necessary
+        let text = rawText;
+        let truncated = false;
+        if (text.length > CONFIG.MAX_TEXT_CHARS) {
+          text = text.substring(0, CONFIG.MAX_TEXT_CHARS);
+          truncated = true;
+        }
+
+        state.extractedText = text;
+
+        if (truncated) {
+          showAlert('warning', `PDF text truncated to ${CONFIG.MAX_TEXT_CHARS.toLocaleString()} characters. The contract may be partially reviewed.`);
+        }
+
+        // Show preview
+        const preview = text.substring(0, 300);
+        setText(dom.previewBox, preview + (text.length > 300 ? '…' : ''));
+        dom.previewToggle.classList.add('visible');
+
+        // Enable analyse button
+        dom.analyseBtn.disabled = false;
+
+      } catch (err) {
+        console.error('PDF extraction error:', err);
+        showAlert('error', 'Failed to extract text from PDF. The file may be corrupted or password-protected.');
+        dom.extractProgress.style.display = 'none';
+      }
+    }
+
+    // ============================================================
+    // === API CALL ===============================================
+    // ============================================================
+
+    async function analyseContract(contractText, contractType) {
+      const apiKey = getApiKey();
+
+      if (!apiKey) {
+        showAlert('info', 'Please enter your Gemini API key in settings (gear icon above).');
+        return null;
+      }
+
+      const userMessage = `Contract Type: ${contractType}\n\nContract Text:\n${contractText}\n\nPlease review this contract against our standard positions and return the JSON analysis.`;
+
+      const requestBody = {
+        contents: [
+          {
+            parts: [
+              { text: SYSTEM_PROMPT + '\n\n' + userMessage }
+            ]
+          }
+        ],
+        generationConfig: {
+          temperature:     CONFIG.TEMPERATURE,
+          maxOutputTokens: CONFIG.MAX_TOKENS,
+        }
+      };
+
+      const url = `${CONFIG.GEMINI_ENDPOINT}?key=${apiKey}`;
+
+      const response = await fetch(url, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(requestBody),
+      });
+
+      if (!response.ok) {
+        let errMsg = `API error ${response.status}`;
+        try {
+          const errData = await response.json();
+          errMsg = errData?.error?.message || errMsg;
+        } catch (_) {}
+        throw new Error(errMsg);
+      }
+
+      const data = await response.json();
+
+      // Extract text from Gemini response
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) throw new Error('Empty response from API.');
+
+      return rawText;
+    }
+
+    // ============================================================
+    // === JSON PARSING ===========================================
+    // ============================================================
+
+    function parseApiResponse(rawText) {
+      // Clean up common issues
+      let cleaned = rawText.trim();
+      cleaned = cleaned.replace(/^```json\s*/i, '').replace(/^```\s*/i, '');
+      cleaned = cleaned.replace(/\s*```$/i, '');
+      cleaned = cleaned.trim();
+
+      try {
+        return JSON.parse(cleaned);
+      } catch (err) {
+        console.error('JSON parse error. Raw response:', rawText);
+        throw new Error('JSON parse failed');
+      }
+    }
+
+    // ============================================================
+    // === RENDER RESULTS =========================================
+    // ============================================================
+
+    function renderResults(data) {
+      // Clear previous results
+      dom.resultsSection.style.display = 'none';
+      dom.resultsPlaceholder.classList.remove('hidden');
+
+      // --- 3a. SUMMARY CARD ---
+
+      const summary = data.contract_summary || {};
+      dom.summaryGrid.innerHTML = '';
+
+      const stats = [
+        { label: 'Contract Type',    value: summary.type           || '—' },
+        { label: 'Parties',          value: summary.parties         || '—' },
+        { label: 'Estimated Value',  value: summary.estimated_value || '—' },
+        { label: 'Duration',         value: summary.duration        || '—' },
+      ];
+
+      stats.forEach(s => {
+        const box = el('div', 'stat-box');
+        box.appendChild(el('div', 'stat-label', s.label));
+        box.appendChild(el('div', 'stat-value', s.value));
+        dom.summaryGrid.appendChild(box);
+      });
+
+      // Badges
+      dom.badgesRow.innerHTML = '';
+
+      const riskLevel = (data.risk_level || 'unknown').toLowerCase();
+      const riskBadge = el('span', `risk-badge risk-${riskLevel}`);
+      riskBadge.textContent = riskLevel.toUpperCase();
+      dom.badgesRow.appendChild(riskBadge);
+
+      const verdictMap = {
+        accept:          { cls: 'accept',   label: 'ACCEPT'          },
+        review_required: { cls: 'review',   label: 'REVIEW REQUIRED' },
+        escalate:        { cls: 'escalate', label: 'ESCALATE'        },
+      };
+      const verdictKey = (data.verdict || '').toLowerCase().replace(' ', '_');
+      const verdictInfo = verdictMap[verdictKey] || { cls: 'review', label: data.verdict || 'REVIEW' };
+      const verdictBadge = el('span', `verdict-badge verdict-${verdictInfo.cls}`);
+      verdictBadge.textContent = verdictInfo.label;
+      dom.badgesRow.appendChild(verdictBadge);
+
+      setText(dom.riskReasoning, data.risk_reasoning || '');
+      setText(dom.verdictExpl, data.verdict_explanation || '');
+      setText(dom.execSummary, data.executive_summary || '');
+
+      // --- 3b. CLAUSE ANALYSIS ---
+
+      const clauses = data.clauses || [];
+      const flagged  = clauses.filter(c => c.action !== 'accept').length;
+      const redlines = clauses.filter(c => c.action === 'redline').length;
+
+      setText(dom.clauseMeta,
+        `${clauses.length} clause${clauses.length !== 1 ? 's' : ''} reviewed · ${flagged} flagged · ${redlines} to redline`);
+
+      renderFilterButtons(clauses);
+      renderClauses(clauses, 'all');
+
+      // --- 3c. MISSING CLAUSES ---
+
+      const missing = data.missing_clauses || [];
+      dom.missingList.innerHTML = '';
+      if (missing.length === 0) {
+        dom.missingCard.classList.add('hidden');
+      } else {
+        dom.missingCard.classList.remove('hidden');
+        missing.forEach(m => {
+          const card = el('div', 'missing-card');
+
+          card.appendChild(el('div', 'missing-name', m.clause_name));
+          card.appendChild(el('p',   'missing-why',  m.why_needed));
+
+          if (m.suggested_text) {
+            const toggleBtn = el('button', 'redline-toggle escalate-toggle');
+            toggleBtn.innerHTML = `
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="14 2 14 8 20 8"/><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+              Suggested Clause Text
+              <svg class="toggle-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+            const contentDiv = el('div', 'redline-content escalate-content');
+            const textBlock  = el('div', 'redline-text-block');
+            setText(textBlock, m.suggested_text);
+
+            const actionsDiv = el('div', 'redline-actions');
+            const copyBtn    = el('button', 'btn-copy', 'Copy');
+            copyBtn.addEventListener('click', () => copyToClipboard(m.suggested_text, copyBtn));
+            actionsDiv.appendChild(copyBtn);
+
+            contentDiv.appendChild(actionsDiv);
+            contentDiv.appendChild(textBlock);
+
+            toggleBtn.addEventListener('click', () => {
+              const open = contentDiv.classList.toggle('open');
+              toggleBtn.classList.toggle('open', open);
+            });
+
+            card.appendChild(toggleBtn);
+            card.appendChild(contentDiv);
+          }
+
+          dom.missingList.appendChild(card);
+        });
+      }
+
+      // --- 3d. POSITIVE FLAGS ---
+
+      const positive = data.positive_flags || [];
+      dom.positiveList.innerHTML = '';
+      if (positive.length === 0) {
+        dom.positiveCard.classList.add('hidden');
+      } else {
+        dom.positiveCard.classList.remove('hidden');
+        positive.forEach(flag => {
+          const li = el('li');
+          li.textContent = flag;
+          dom.positiveList.appendChild(li);
+        });
+      }
+
+      // --- 3e. NEXT STEPS ---
+
+      const steps = data.recommended_next_steps || [];
+      dom.stepsList.innerHTML = '';
+      if (steps.length === 0) {
+        dom.stepsCard.classList.add('hidden');
+      } else {
+        dom.stepsCard.classList.remove('hidden');
+        steps.forEach(step => {
+          const li = el('li');
+          li.textContent = step;
+          dom.stepsList.appendChild(li);
+        });
+      }
+
+      // Show results
+      dom.resultsPlaceholder.classList.add('hidden');
+      dom.resultsSection.style.display = 'block';
+      dom.resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /** Renders the filter buttons based on available actions */
+    function renderFilterButtons(clauses) {
+      dom.filterRow.innerHTML = '';
+
+      const counts = {
+        all:      clauses.length,
+        redline:  clauses.filter(c => c.action === 'redline').length,
+        escalate: clauses.filter(c => c.action === 'escalate').length,
+        accept:   clauses.filter(c => c.action === 'accept').length,
+      };
+
+      const filters = [
+        { key: 'all',      label: 'All'      },
+        { key: 'redline',  label: 'Redline'  },
+        { key: 'escalate', label: 'Escalate' },
+        { key: 'accept',   label: 'Accept'   },
+      ];
+
+      filters.forEach(f => {
+        const btn = el('button', `filter-btn${f.key === 'all' ? ' active' : ''}`);
+        const labelSpan = el('span', null, f.label);
+        const countSpan = el('span', 'count-badge', counts[f.key]);
+        btn.appendChild(labelSpan);
+        btn.appendChild(countSpan);
+
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderClauses(clauses, f.key);
+        });
+
+        dom.filterRow.appendChild(btn);
+      });
+    }
+
+    /** Renders clause cards, optionally filtered by action */
+    function renderClauses(clauses, filter) {
+      dom.clausesList.innerHTML = '';
+
+      const filtered = filter === 'all'
+        ? clauses
+        : clauses.filter(c => (c.action || '').toLowerCase() === filter);
+
+      if (filtered.length === 0) {
+        const msg = el('p', null, `No clauses with action "${filter}" found.`);
+        msg.style.cssText = 'color:var(--text-muted); font-size:0.85rem; padding:12px 0;';
+        dom.clausesList.appendChild(msg);
+        return;
+      }
+
+      filtered.forEach(clause => {
+        const card = buildClauseCard(clause);
+        dom.clausesList.appendChild(card);
+      });
+    }
+
+    /** Builds a single clause card element */
+    function buildClauseCard(clause) {
+      const action    = (clause.action || 'accept').toLowerCase();
+      const riskLevel = (clause.risk   || 'none').toLowerCase();
+
+      const card = el('div', 'clause-card');
+
+      // Header (clickable to expand/collapse)
+      const header = el('div', 'clause-header');
+
+      const nameBlock = el('div', 'clause-name-block');
+      nameBlock.appendChild(el('div', 'clause-name', clause.clause_name || 'Unnamed Clause'));
+      if (clause.clause_reference) {
+        nameBlock.appendChild(el('div', 'clause-ref', `§ ${clause.clause_reference}`));
+      }
+
+      const badges = el('div', 'clause-badges');
+
+      const actionBadge = el('span', `action-badge action-${action}`, action.toUpperCase());
+      badges.appendChild(actionBadge);
+
+      const riskBadge = el('span', `risk-badge risk-${riskLevel}`);
+      riskBadge.textContent = riskLevel.toUpperCase();
+      badges.appendChild(riskBadge);
+
+      const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      chevron.setAttribute('width', '16');
+      chevron.setAttribute('height', '16');
+      chevron.setAttribute('viewBox', '0 0 24 24');
+      chevron.setAttribute('fill', 'none');
+      chevron.setAttribute('stroke', 'currentColor');
+      chevron.setAttribute('stroke-width', '2.5');
+      chevron.style.color = 'var(--text-light)';
+      chevron.style.transition = 'transform 0.22s';
+      chevron.style.flexShrink = '0';
+      const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+      poly.setAttribute('points', '6 9 12 15 18 9');
+      chevron.appendChild(poly);
+
+      header.appendChild(nameBlock);
+      header.appendChild(badges);
+      header.appendChild(chevron);
+
+      // Body
+      const body = el('div', 'clause-body');
+
+      // Extracted text
+      if (clause.extracted_text) {
+        const quote = el('blockquote', 'clause-quote');
+        setText(quote, `"${clause.extracted_text}"`);
+        body.appendChild(quote);
+      }
+
+      // Standard position
+      if (clause.standard_position) {
+        const field = el('div', 'clause-field');
+        field.appendChild(el('div', 'clause-field-label', 'Standard Position'));
+        field.appendChild(el('div', 'clause-field-value', clause.standard_position));
+        body.appendChild(field);
+      }
+
+      // Deviation
+      if (clause.deviation) {
+        const field = el('div', 'clause-field');
+        field.appendChild(el('div', 'clause-field-label', 'Deviation'));
+        const devText = el('div', `deviation-text deviation-${riskLevel}`);
+        setText(devText, clause.deviation);
+        field.appendChild(devText);
+        body.appendChild(field);
+      }
+
+      // Redline section
+      if (action !== 'accept' && clause.suggested_redline) {
+        const redlineSection = el('div', 'redline-section');
+
+        const toggleBtn = el('button', `redline-toggle${action === 'escalate' ? ' escalate-toggle' : ''}`);
+        toggleBtn.innerHTML = `
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+          Suggested Redline
+          <svg class="toggle-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+        const contentDiv = el('div', `redline-content${action === 'escalate' ? ' escalate-content' : ''}`);
+
+        const actionsDiv = el('div', 'redline-actions');
+        const copyBtn    = el('button', 'btn-copy', 'Copy');
+        const redlineText = clause.suggested_redline;
+        copyBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          copyToClipboard(redlineText, copyBtn);
+        });
+        actionsDiv.appendChild(copyBtn);
+        contentDiv.appendChild(actionsDiv);
+
+        const textBlock = el('div', 'redline-text-block');
+        setText(textBlock, redlineText);
+        contentDiv.appendChild(textBlock);
+
+        if (clause.redline_reasoning) {
+          const reasonDiv = el('div', 'redline-reasoning');
+          setText(reasonDiv, clause.redline_reasoning);
+          contentDiv.appendChild(reasonDiv);
+        }
+
+        toggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const open = contentDiv.classList.toggle('open');
+          toggleBtn.classList.toggle('open', open);
+        });
+
+        redlineSection.appendChild(toggleBtn);
+        redlineSection.appendChild(contentDiv);
+        body.appendChild(redlineSection);
+      }
+
+      // Toggle expand/collapse on header click
+      header.addEventListener('click', () => {
+        const isExpanded = body.classList.toggle('expanded');
+        chevron.style.transform = isExpanded ? 'rotate(180deg)' : '';
+      });
+
+      card.appendChild(header);
+      card.appendChild(body);
+      return card;
+    }
+
+    // ============================================================
+    // === EVENT LISTENERS ========================================
+    // ============================================================
+
+    // Drop zone — click to trigger file input
+    dom.dropZone.addEventListener('click', () => dom.fileInput.click());
+    dom.dropZone.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') dom.fileInput.click();
+    });
+
+    // Drag and drop
+    dom.dropZone.addEventListener('dragover', e => {
+      e.preventDefault();
+      dom.dropZone.classList.add('drag-over');
+    });
+    dom.dropZone.addEventListener('dragleave', () => {
+      dom.dropZone.classList.remove('drag-over');
+    });
+    dom.dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dom.dropZone.classList.remove('drag-over');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleFileSelect(file);
+    });
+
+    // File input change
+    dom.fileInput.addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (file) handleFileSelect(file);
+    });
+
+    // Preview toggle
+    dom.previewToggle.addEventListener('click', () => {
+      state.previewOpen = !state.previewOpen;
+      dom.previewBox.classList.toggle('visible', state.previewOpen);
+      dom.previewToggle.textContent = state.previewOpen
+        ? 'Hide extracted text preview'
+        : 'Show extracted text preview';
+    });
+
+    // Analyse button
+    dom.analyseBtn.addEventListener('click', async () => {
+      if (state.isAnalysing) return;
+
+      if (!state.extractedText) {
+        showAlert('error', 'No extracted text found. Please upload a PDF first.');
+        return;
+      }
+
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        showAlert('info', 'Please enter your Gemini API key in settings (gear icon above).');
+        return;
+      }
+
+      state.isAnalysing = true;
+      dom.analyseBtn.disabled = true;
+      dom.analyseBtn.innerHTML = '<div class="spinner"></div> Analysing…';
+      dom.loadingOverlay.classList.add('active');
+      clearAlert();
+
+      // Clear previous results
+      dom.resultsSection.style.display = 'none';
+      dom.resultsPlaceholder.classList.remove('hidden');
+
+      try {
+        const contractType = dom.contractType.value;
+        const rawResponse  = await analyseContract(state.extractedText, contractType);
+        const analysisData = parseApiResponse(rawResponse);
+        renderResults(analysisData);
+
+      } catch (err) {
+        console.error('Analysis error:', err);
+
+        if (err.message === 'JSON parse failed') {
+          showAlert('error', 'Analysis failed — unexpected response format. Please try again.');
+        } else {
+          showAlert('error', `API Error: ${err.message}`);
+        }
+
+      } finally {
+        state.isAnalysing = false;
+        dom.analyseBtn.disabled = false;
+        dom.analyseBtn.innerHTML = 'Analyse Contract';
+        dom.loadingOverlay.classList.remove('active');
+      }
+    });
+
+  </script>
+</body>
+</html>
